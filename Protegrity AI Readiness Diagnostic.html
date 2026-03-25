@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Data Readiness Diagnostic | Protegrity</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Satoshi,sans-serif;color:#1a1a2e;background:#fafaf9;min-height:100vh}
+
+.header{background:#1a1a2e;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.header-inner{max-width:800px;margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-icon{width:26px;height:26px;background:#e8553a;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px}
+.logo-text{color:#fff;font-size:16px;font-weight:700;letter-spacing:-0.03em}
+.header-tag{font-size:11px;color:rgba(255,255,255,0.35);font-weight:500}
+
+.container{max-width:800px;margin:0 auto;padding:0 28px}
+.label{font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#e8553a;margin-bottom:10px}
+
+/* INTRO */
+.intro{padding:56px 0 40px;text-align:center}
+.intro h1{font-family:'Fraunces',serif;font-size:38px;font-weight:600;line-height:1.15;letter-spacing:-0.02em;color:#1a1a2e;margin-bottom:16px}
+.intro h1 span{color:#e8553a}
+.intro p{font-size:17px;line-height:1.65;color:#5a5a6e;max-width:600px;margin:0 auto 8px}
+.intro .meta{font-size:13px;color:#9ca3af;margin-top:12px}
+
+/* PROGRESS */
+.progress-bar{max-width:800px;margin:0 auto;padding:0 28px 32px}
+.progress-track{height:4px;background:#e8e5e0;border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#e8553a,#f4845f);border-radius:4px;transition:width 0.5s cubic-bezier(0.22,1,0.36,1);width:0%}
+.progress-label{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#9ca3af;font-weight:500}
+
+/* QUESTION */
+.question-section{padding:0 0 48px;display:none}
+.question-section.active{display:block}
+.q-number{font-family:'Fraunces',serif;font-size:48px;font-weight:700;color:rgba(232,85,58,0.15);margin-bottom:8px}
+.q-text{font-family:'Fraunces',serif;font-size:24px;font-weight:600;line-height:1.3;color:#1a1a2e;margin-bottom:8px}
+.q-context{font-size:14px;color:#9ca3af;margin-bottom:28px;line-height:1.5}
+
+.options{display:flex;flex-direction:column;gap:10px}
+.option{
+  background:#fff;border:2px solid #e8e5e0;border-radius:14px;padding:18px 22px;
+  cursor:pointer;transition:all 0.25s cubic-bezier(0.22,1,0.36,1);
+  display:flex;align-items:flex-start;gap:14px;
+}
+.option:hover{border-color:#e8553a;background:#fef7f5;transform:translateX(4px)}
+.option.selected{border-color:#e8553a;background:#fef2f0}
+.option-indicator{
+  width:22px;height:22px;min-width:22px;border-radius:50%;border:2px solid #d0d5dd;
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+  transition:all 0.2s ease;
+}
+.option.selected .option-indicator{border-color:#e8553a;background:#e8553a}
+.option.selected .option-indicator::after{content:'';width:8px;height:8px;background:#fff;border-radius:50%}
+.option-content{flex:1}
+.option-label{font-size:15px;font-weight:600;color:#1a1a2e;margin-bottom:2px}
+.option-desc{font-size:13px;color:#667085;line-height:1.45}
+
+/* NAV BUTTONS */
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:32px}
+.btn-next{
+  background:#e8553a;color:#fff;border:none;padding:14px 32px;border-radius:100px;
+  font-size:15px;font-weight:600;font-family:Satoshi,sans-serif;cursor:pointer;
+  transition:all 0.25s ease;opacity:0.4;pointer-events:none;
+}
+.btn-next.enabled{opacity:1;pointer-events:auto}
+.btn-next.enabled:hover{background:#d44a32;transform:translateY(-2px);box-shadow:0 6px 20px rgba(232,85,58,0.3)}
+.btn-back{
+  background:transparent;color:#667085;border:none;font-size:14px;font-weight:500;
+  font-family:Satoshi,sans-serif;cursor:pointer;padding:8px 0;
+}
+.btn-back:hover{color:#1a1a2e}
+
+/* RESULTS */
+.results{display:none;padding:48px 0 64px}
+.results.visible{display:block}
+.results-header{text-align:center;margin-bottom:40px}
+.results-header h2{font-family:'Fraunces',serif;font-size:32px;font-weight:600;color:#1a1a2e;margin-bottom:12px}
+.results-header p{font-size:16px;color:#5a5a6e;max-width:560px;margin:0 auto}
+
+.score-ring{width:160px;height:160px;margin:0 auto 32px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .score-text{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;
+}
+.score-ring .score-number{font-family:'Fraunces',serif;font-size:42px;font-weight:700;color:#1a1a2e}
+.score-ring .score-label{font-size:12px;color:#9ca3af;font-weight:500}
+
+.dimension-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:40px}
+.dimension-card{background:#fff;border:1px solid #e8e5e0;border-radius:14px;padding:24px;transition:all 0.2s ease}
+.dimension-card:hover{border-color:#e8553a;box-shadow:0 4px 16px rgba(0,0,0,0.04)}
+.dimension-card .dim-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dimension-card h4{font-size:14px;font-weight:600;color:#1a1a2e}
+.dim-score{
+  font-family:'Fraunces',serif;font-size:18px;font-weight:700;
+  width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+}
+.dim-score.low{background:#fef2f2;color:#dc2626}
+.dim-score.mid{background:#fef3c7;color:#d97706}
+.dim-score.high{background:#dcfce7;color:#16a34a}
+.dim-bar{height:6px;background:#e8e5e0;border-radius:6px;overflow:hidden;margin-bottom:10px}
+.dim-bar-fill{height:100%;border-radius:6px;transition:width 1s cubic-bezier(0.22,1,0.36,1)}
+.dim-bar-fill.low{background:linear-gradient(90deg,#dc2626,#ef4444)}
+.dim-bar-fill.mid{background:linear-gradient(90deg,#d97706,#f59e0b)}
+.dim-bar-fill.high{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.dim-insight{font-size:13px;color:#5a5a6e;line-height:1.5}
+
+.results-reframe{
+  background:linear-gradient(135deg,#1a1a2e,#2d2d4a);border-radius:16px;
+  padding:36px;color:#fff;margin-bottom:32px;
+}
+.results-reframe h3{font-family:'Fraunces',serif;font-size:22px;font-weight:600;margin-bottom:12px}
+.results-reframe p{font-size:15px;line-height:1.65;color:rgba(255,255,255,0.7);margin-bottom:16px}
+.results-reframe .highlight{color:#e8553a;font-weight:600}
+
+.results-cta{text-align:center;padding:32px 0}
+.results-cta h3{font-family:'Fraunces',serif;font-size:24px;font-weight:600;color:#1a1a2e;margin-bottom:8px}
+.results-cta p{font-size:15px;color:#5a5a6e;margin-bottom:24px}
+
+.footer{background:#1a1a2e;padding:20px 0;border-top:1px solid rgba(255,255,255,0.06)}
+.footer-inner{max-width:800px;margin:0 auto;padding:0 28px;display:flex;justify-content:space-between}
+.footer p{font-size:12px;color:rgba(255,255,255,0.2)}
+
+@media(max-width:600px){
+  .intro h1{font-size:28px}
+  .dimension-grid{grid-template-columns:1fr}
+  .q-text{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo"><div class="logo-icon">P</div><span class="logo-text">Protegrity</span></div>
+    <span class="header-tag">AI Data Readiness Diagnostic</span>
+  </div>
+</div>
+
+<!-- INTRO -->
+<section class="intro" id="introSection">
+  <div class="container">
+    <p class="label">5 Questions. 2 Minutes. Honest Answers Only.</p>
+    <h1>How ready is your data <span>for AI?</span></h1>
+    <p>Most AI projects stall not because of models, compute, or talent - but because the data isn't trusted enough to use freely. This diagnostic identifies exactly where your data access bottlenecks are and what they're costing you.</p>
+    <p class="meta">No email required. Results are instant and private.</p>
+    <div style="margin-top:28px">
+      <button class="btn-next enabled" onclick="startDiagnostic()" style="opacity:1;pointer-events:auto">Start the Diagnostic →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<div class="progress-bar" id="progressBar" style="display:none">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label"><span id="progressText">Question 1 of 5</span><span id="progressPct">0%</span></div>
+</div>
+
+<!-- QUESTIONS -->
+<div class="container" id="questionsContainer"></div>
+
+<!-- RESULTS -->
+<div class="results" id="resultsSection">
+  <div class="container">
+    <div class="results-header">
+      <p class="label">Your Results</p>
+      <div class="score-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="70" fill="none" stroke="#e8e5e0" stroke-width="8"/>
+          <circle cx="80" cy="80" r="70" fill="none" stroke="#e8553a" stroke-width="8"
+            stroke-dasharray="440" stroke-dashoffset="440" stroke-linecap="round" id="scoreArc"/>
+        </svg>
+        <div class="score-text">
+          <div class="score-number" id="totalScore">0</div>
+          <div class="score-label">out of 100</div>
+        </div>
+      </div>
+      <h2 id="scoreHeadline"></h2>
+      <p id="scoreSummary"></p>
+    </div>
+
+    <div class="dimension-grid" id="dimensionGrid"></div>
+
+    <div class="results-reframe" id="reframeBox"></div>
+
+    <div class="results-cta">
+      <h3>Want to see what closing these gaps looks like?</h3>
+      <p>A focused 30-minute conversation about your specific bottlenecks - not a product demo.</p>
+      <button class="btn-next enabled" style="opacity:1;pointer-events:auto">Book a Conversation →</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-inner">
+    <p>&copy; 2026 Protegrity. All rights reserved.</p>
+    <p>protegrity.com</p>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 'access_speed',
+    dimension: 'Data Access Speed',
+    number: '01',
+    text: 'When your AI or data science team needs production-representative data for a new project, how long does it typically take?',
+    context: 'This measures the friction between "we need data" and "we have data." It\'s the single biggest predictor of AI deployment speed.',
+    options: [
+      { label: 'Days', desc: 'Pre-approved datasets available on demand or within a working week.', score: 20 },
+      { label: '1-3 months', desc: 'Standard compliance review and approval cycle.', score: 12 },
+      { label: '3-6 months', desc: 'Multiple approval stages involving legal, security, and data governance.', score: 6 },
+      { label: '6+ months, or we don\'t have a clear process', desc: 'Each request is handled ad hoc. Some never get resolved.', score: 2 },
+    ],
+    insight_low: 'Your data access cycle is the primary bottleneck. Every AI project carries months of dead time before anyone writes a line of code.',
+    insight_mid: 'Workable, but your competitors with pre-trusted data are moving 4x faster through this stage.',
+    insight_high: 'Strong. Your data access pipeline isn\'t the bottleneck - a real advantage.',
+  },
+  {
+    id: 'data_quality',
+    dimension: 'Training Data Quality',
+    number: '02',
+    text: 'What kind of data are your AI teams actually training on?',
+    context: 'Models trained on sanitised samples or synthetic data that doesn\'t reflect production patterns produce unreliable results. The gap between training data and real-world data is the gap between prototype and production.',
+    options: [
+      { label: 'Production-representative data', desc: 'Anonymised or synthetic data that preserves statistical properties, distributions, and edge cases.', score: 20 },
+      { label: 'Curated samples', desc: 'Subsets of production data, manually reviewed and approved for specific use cases.', score: 13 },
+      { label: 'Sanitised extracts', desc: 'Data with sensitive fields removed or blanked, losing some statistical integrity.', score: 7 },
+      { label: 'Generic or public datasets', desc: 'Open-source datasets, dummy data, or significantly altered samples.', score: 2 },
+    ],
+    insight_low: 'Your models are training on data that doesn\'t reflect reality. This is why prototypes work but production deployments fail.',
+    insight_mid: 'Decent but incomplete. The missing edge cases and distributions are where production failures hide.',
+    insight_high: 'Your AI teams have the fuel they need. This is a significant competitive advantage.',
+  },
+  {
+    id: 'breach_impact',
+    dimension: 'Breach Resilience',
+    number: '03',
+    text: 'If your AI training environment were breached tomorrow, what happens?',
+    context: 'This isn\'t about prevention - it\'s about blast radius. The question is whether a breach of your AI environment is a breach of personal data.',
+    options: [
+      { label: 'Minimal impact - no personal data exposed', desc: 'All sensitive fields are already anonymised or tokenised. A breach is a non-event.', score: 20 },
+      { label: 'Contained - some exposure, limited notification scope', desc: 'Some datasets are protected, others still contain identifiable information.', score: 12 },
+      { label: 'Significant - full notification required', desc: 'Production data in AI environments means a breach triggers full regulatory response.', score: 5 },
+      { label: 'We haven\'t specifically assessed this', desc: 'AI environments haven\'t been evaluated for breach notification scope.', score: 2 },
+    ],
+    insight_low: 'A breach of your AI environment is a breach of personal data. That means notification, regulatory exposure, and frozen projects - the full M&S scenario.',
+    insight_mid: 'Partial coverage. The unprotected datasets are the ones that will generate headlines.',
+    insight_high: 'Your AI environment is breach-resilient by design. An incident is a footnote, not a front page.',
+  },
+  {
+    id: 'regulatory',
+    dimension: 'Regulatory Readiness',
+    number: '04',
+    text: 'How are you handling data protection across GDPR, DORA, the AI Act, and cross-border requirements?',
+    context: 'Each new regulation adds friction to AI deployment. The question is whether you\'re managing them one by one or with a single architectural approach.',
+    options: [
+      { label: 'Single data-centric approach covers all', desc: 'Field-level protection satisfies multiple regulatory frameworks simultaneously.', score: 20 },
+      { label: 'Mostly covered, with some gaps', desc: 'Core compliance in place but newer regulations (AI Act, DORA) require additional work.', score: 12 },
+      { label: 'Regulation by regulation', desc: 'Each framework addressed separately, creating overlapping controls and complexity.', score: 6 },
+      { label: 'Reactive - we address requirements as they arise', desc: 'No unified approach. Each new regulation triggers a separate compliance project.', score: 2 },
+    ],
+    insight_low: 'Every new regulation is adding another layer of friction to your AI deployment. This compounds quarter over quarter.',
+    insight_mid: 'You\'ve got foundations but the newer frameworks are going to create pressure. The AI Act alone will change what\'s required.',
+    insight_high: 'A unified approach is rare and valuable. You\'re ahead of most organisations on this dimension.',
+  },
+  {
+    id: 'ai_output',
+    dimension: 'AI Output Control',
+    number: '05',
+    text: 'Can your customer-facing AI systems accidentally surface sensitive data in their responses?',
+    context: 'This is the new frontier of data exposure. Not breaches. Not insider threats. AI systems doing exactly what they\'re designed to do, with data they were never meant to surface.',
+    options: [
+      { label: 'No - outputs are controlled at the data layer', desc: 'Sensitive fields are filtered before AI generates responses. By design, not by monitoring.', score: 20 },
+      { label: 'We monitor and filter post-generation', desc: 'Output scanning catches most cases but relies on pattern matching after the fact.', score: 12 },
+      { label: 'Limited controls in place', desc: 'Some prompt engineering or basic guardrails, but not comprehensive data-layer controls.', score: 6 },
+      { label: 'We haven\'t deployed customer-facing AI yet, partly because of this risk', desc: 'Concerns about data exposure are slowing or blocking customer-facing AI deployment.', score: 3 },
+    ],
+    insight_low: 'This risk is either blocking your AI deployment or creating exposure you haven\'t measured yet. Both are costly.',
+    insight_mid: 'Post-generation monitoring catches most issues but it\'s reactive. The gap between "most" and "all" is where incidents live.',
+    insight_high: 'Data-layer controls are the right architecture. Your customer-facing AI is trustworthy by design.',
+  },
+];
+
+let currentQ = 0;
+let answers = {};
+
+function startDiagnostic() {
+  document.getElementById('introSection').style.display = 'none';
+  document.getElementById('progressBar').style.display = 'block';
+  buildQuestions();
+  showQuestion(0);
+}
+
+function buildQuestions() {
+  const container = document.getElementById('questionsContainer');
+  QUESTIONS.forEach((q, qi) => {
+    const section = document.createElement('div');
+    section.className = 'question-section';
+    section.id = 'q-' + qi;
+
+    let optionsHtml = q.options.map((opt, oi) => `
+      <div class="option" data-qi="${qi}" data-oi="${oi}" data-score="${opt.score}" onclick="selectOption(${qi}, ${oi}, ${opt.score})">
+        <div class="option-indicator"></div>
+        <div class="option-content">
+          <div class="option-label">${opt.label}</div>
+          <div class="option-desc">${opt.desc}</div>
+        </div>
+      </div>
+    `).join('');
+
+    section.innerHTML = `
+      <div class="q-number">${q.number}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-context">${q.context}</div>
+      <div class="options">${optionsHtml}</div>
+      <div class="q-nav">
+        <button class="btn-back" onclick="prevQuestion()" ${qi === 0 ? 'style="visibility:hidden"' : ''}>← Back</button>
+        <button class="btn-next" id="next-${qi}" onclick="nextQuestion()">${qi === QUESTIONS.length - 1 ? 'See My Results →' : 'Next Question →'}</button>
+      </div>
+    `;
+    container.appendChild(section);
+  });
+}
+
+function showQuestion(idx) {
+  document.querySelectorAll('.question-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('q-' + idx).classList.add('active');
+  currentQ = idx;
+  updateProgress();
+  // Restore selection if going back
+  if (answers[idx] !== undefined) {
+    document.getElementById('next-' + idx).classList.add('enabled');
+  }
+}
+
+function selectOption(qi, oi, score) {
+  answers[qi] = { optionIndex: oi, score: score };
+  // Visual feedback
+  document.querySelectorAll(`[data-qi="${qi}"]`).forEach(o => o.classList.remove('selected'));
+  document.querySelector(`[data-qi="${qi}"][data-oi="${oi}"]`).classList.add('selected');
+  document.getElementById('next-' + qi).classList.add('enabled');
+}
+
+function nextQuestion() {
+  if (answers[currentQ] === undefined) return;
+  if (currentQ < QUESTIONS.length - 1) {
+    showQuestion(currentQ + 1);
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  if (currentQ > 0) showQuestion(currentQ - 1);
+}
+
+function updateProgress() {
+  const pct = Math.round(((currentQ) / QUESTIONS.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `Question ${currentQ + 1} of ${QUESTIONS.length}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+function showResults() {
+  document.getElementById('progressBar').style.display = 'none';
+  document.getElementById('questionsContainer').style.display = 'none';
+  document.getElementById('resultsSection').classList.add('visible');
+
+  const total = Object.values(answers).reduce((sum, a) => sum + a.score, 0);
+  const pct = total; // Already out of 100
+
+  // Animate score ring
+  const arc = document.getElementById('scoreArc');
+  const offset = 440 - (440 * pct / 100);
+  setTimeout(() => { arc.style.transition = 'stroke-dashoffset 1.5s cubic-bezier(0.22,1,0.36,1)'; arc.style.strokeDashoffset = offset; }, 100);
+
+  // Animate number
+  let current = 0;
+  const target = pct;
+  const scoreEl = document.getElementById('totalScore');
+  const interval = setInterval(() => {
+    current += 1;
+    if (current >= target) { current = target; clearInterval(interval); }
+    scoreEl.textContent = current;
+  }, 20);
+
+  // Headline
+  const headlineEl = document.getElementById('scoreHeadline');
+  const summaryEl = document.getElementById('scoreSummary');
+  if (pct >= 80) {
+    headlineEl.textContent = 'Your data is AI-ready. You\'re ahead of most.';
+    summaryEl.textContent = 'Your organisation has solved the data trust problem that blocks most AI deployments. The question now is whether you\'re fully capitalising on that advantage.';
+  } else if (pct >= 55) {
+    headlineEl.textContent = 'Foundations in place, but gaps are costing you speed.';
+    summaryEl.textContent = 'You\'ve made progress on data trust, but the remaining gaps are the ones that slow AI projects from months to quarters. Each gap below is a specific bottleneck with a specific fix.';
+  } else if (pct >= 35) {
+    headlineEl.textContent = 'Your data is holding your AI ambitions back.';
+    summaryEl.textContent = 'The gap between your AI investment and your AI results is almost certainly a data access problem. The bottlenecks below explain why projects stall between pilot and production.';
+  } else {
+    headlineEl.textContent = 'Significant data trust gaps are blocking AI deployment.';
+    summaryEl.textContent = 'Your AI teams are working with one hand tied behind their back. The data access, quality, and protection gaps below are adding months to every project and risk to every deployment.';
+  }
+
+  // Dimension cards
+  const grid = document.getElementById('dimensionGrid');
+  grid.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const score = answers[i].score;
+    const maxScore = 20;
+    const pctDim = Math.round((score / maxScore) * 100);
+    let level = 'low';
+    if (pctDim >= 65) level = 'high';
+    else if (pctDim >= 40) level = 'mid';
+
+    let insight = q.insight_low;
+    if (level === 'high') insight = q.insight_high;
+    else if (level === 'mid') insight = q.insight_mid;
+
+    const card = document.createElement('div');
+    card.className = 'dimension-card';
+    card.innerHTML = `
+      <div class="dim-header">
+        <h4>${q.dimension}</h4>
+        <div class="dim-score ${level}">${score}</div>
+      </div>
+      <div class="dim-bar"><div class="dim-bar-fill ${level}" style="width:0%"></div></div>
+      <div class="dim-insight">${insight}</div>
+    `;
+    grid.appendChild(card);
+
+    // Animate bar
+    setTimeout(() => {
+      card.querySelector('.dim-bar-fill').style.width = pctDim + '%';
+    }, 300 + i * 150);
+  });
+
+  // Reframe box
+  const reframe = document.getElementById('reframeBox');
+  const lowDimensions = QUESTIONS.filter((q, i) => answers[i].score <= 7);
+  
+  if (lowDimensions.length >= 3) {
+    reframe.innerHTML = `
+      <h3>The pattern behind your results</h3>
+      <p>Your gaps aren't independent problems - they share a common root cause. When data isn't protected at the field level, every AI project inherits the same bottlenecks: slow access, unreliable training data, regulatory friction, and breach exposure.</p>
+      <p>The organisations scoring 80+ on this diagnostic didn't solve each dimension separately. They made <span class="highlight">one architectural decision</span> - protecting data at the field level - and it resolved all five dimensions simultaneously.</p>
+      <p>That's the difference between managing five problems and solving one.</p>
+    `;
+  } else if (lowDimensions.length >= 1) {
+    reframe.innerHTML = `
+      <h3>Where the leverage is</h3>
+      <p>Your strongest dimensions are working well. The remaining gaps - <span class="highlight">${lowDimensions.map(d => d.dimension.toLowerCase()).join(' and ')}</span> - are where field-level data protection would have the most immediate impact.</p>
+      <p>Organisations that closed these specific gaps saw AI project timelines compress from quarters to weeks. Not because the models improved, but because the data bottleneck disappeared.</p>
+    `;
+  } else {
+    reframe.innerHTML = `
+      <h3>You're in the top tier</h3>
+      <p>Your data readiness is ahead of most organisations we see. The question now isn't whether your data is AI-ready - it's whether you're fully capitalising on that advantage.</p>
+      <p>The companies at your level are deploying AI features at <span class="highlight">4x the speed</span> of their peers. If that doesn't match your experience, there may be process or organisational bottlenecks that this diagnostic doesn't capture - and that's worth a conversation.</p>
+    `;
+  }
+
+  // Smooth scroll to results
+  setTimeout(() => {
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 200);
+}
+</script>
+
+</body>
+</html>
